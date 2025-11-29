@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QUALCI IV 2025 Meet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:#f5f6fa; color:#111; transition:0.3s;}
+.hidden{display:none;}
+header{background:#0b1e39;color:white;padding:25px;text-align:center;border-bottom:5px solid #e4b100;}
+header h1{margin:10px 0 0;font-size:32px;}
+header h3{margin:5px 0 0;font-weight:300;letter-spacing:1px;}
+#logoDisplay{max-height:110px;margin:0 auto 10px;display:block;}
+nav{background:#1d1d1d;padding:12px;display:flex;justify-content:center;gap:12px;position:relative;}
+nav button{background:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;}
+nav button:hover{background:#ddd;}
+#darkModeToggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);}
+.container{padding:20px;}
+#viewerMenu{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+#viewerMenu button{background:#003b7a;color:white;padding:10px 20px;border:none;border-radius:5px;cursor:pointer;}
+#viewerMenu button:hover{background:#002856;}
+.viewerSection{margin-top:10px;}
+.event-item,.pdf-item{background:white;padding:15px;margin-bottom:10px;border-left:6px solid #009e44;border-radius:4px;transition:0.2s;}
+.event-item:hover{transform:scale(1.01);}
+input[type=text],textarea,select{width:100%;padding:8px;margin:6px 0 14px 0;border-radius:5px;border:1px solid #aaa;}
+#countdownBox{background:#003b7a;color:white;padding:15px;border-radius:8px;margin-bottom:20px;text-align:center;font-size:18px;}
+table{background:white;border-collapse:collapse;width:100%;}
+th,td{padding:8px;border:1px solid #aaa;text-align:center;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+<img id="logoDisplay" src="" alt="">
+<h1 id="headerTitle">QUALCI IV 2025 MEET</h1>
+<h3 id="headerSubtitle">Palarong Pambansa Inspired Theme</h3>
+</header>
+
+<nav>
+<button onclick="showTab('viewTab')">Viewer Page</button>
+<button onclick="showAdminLogin()">Admin</button>
+<button id="darkModeToggle" onclick="toggleDarkMode()">🌙</button>
+</nav>
+
+<!-- VIEWER TAB -->
+<div id="viewTab" class="container">
+<div id="countdownBox">Loading countdown...</div>
+<div id="viewerMenu">
+<button onclick="showSection('overviewSection')">Overview</button>
+<button onclick="showSection('eventsSection')">Events</button>
+<button onclick="showSection('announcementSection')">Announcements</button>
+<button onclick="showSection('delegatesSection')">Delegates</button>
+<button onclick="showSection('medalSection')">Medal Tally</button>
+<button onclick="showSection('pdfSection')">PDF Downloads</button>
+<button onclick="showSection('liveResultsSection')">Live Results</button>
+</div>
+
+<div id="overviewSection" class="viewerSection">
+<h2>Event Overview</h2>
+<p id="eventDescription"></p>
+</div>
+
+<div id="eventsSection" class="viewerSection hidden">
+<h2>Events</h2>
+<input id="eventSearch" placeholder="Search events..." onkeyup="renderEventList()">
+<select id="eventCategory" onchange="renderEventList()">
+<option value="all">All Categories</option>
+<option value="Sports">Sports</option>
+<option value="Academic">Academic</option>
+<option value="Cultural">Cultural</option>
+</select>
+<div id="eventList"></div>
+</div>
+
+<div id="announcementSection" class="viewerSection hidden">
+<h2>Announcements</h2>
+<div id="announcementText"></div>
+</div>
+
+<div id="delegatesSection" class="viewerSection hidden">
+<h2>Delegates</h2>
+<ul id="delegateList"></ul>
+</div>
+
+<div id="medalSection" class="viewerSection hidden">
+<h2>Medal Tally</h2>
+<table id="medalTable">
+<thead>
+<tr><th onclick="sortMedals(0)">Delegation ▼</th><th onclick="sortMedals(1)">Gold</th><th onclick="sortMedals(2)">Silver</th><th onclick="sortMedals(3)">Bronze</th></tr>
+</thead>
+<tbody id="medalBody"></tbody>
+</table>
+</div>
+
+<div id="pdfSection" class="viewerSection hidden">
+<h2>Downloads</h2>
+<div id="pdfList"></div>
+</div>
+
+<div id="liveResultsSection" class="viewerSection hidden">
+<h2>Live Event Results</h2>
+<ul id="liveStatusList"></ul>
+</div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLogin" class="container hidden">
+<h2>Admin Login</h2>
+<input type="password" id="adminPassword" placeholder="Enter password">
+<button onclick="checkPassword()">Login</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminTab" class="container hidden">
+<h2>Admin Panel</h2>
+
+<h3>Header</h3>
+<input id="adminTitle" placeholder="Title">
+<input id="adminSubtitle" placeholder="Subtitle">
+<input type="file" id="adminLogo" accept="image/*">
+
+<h3>Overview</h3>
+<textarea id="adminDescription"></textarea>
+
+<h3>Announcements</h3>
+<textarea id="adminAnnouncement"></textarea>
+
+<h3>Delegates</h3>
+<textarea id="adminDelegates"></textarea>
+
+<h3>Medal Tally (CSV: Delegation,Gold,Silver,Bronze)</h3>
+<textarea id="adminMedals"></textarea>
+
+<h3>Events</h3>
+<div id="adminEventList"></div>
+<button onclick="addEvent()">Add Event</button>
+
+<h3>Live Event Statuses (CSV: Name,Status)</h3>
+<textarea id="adminLiveStatus"></textarea>
+
+<h3>Upload PDF</h3>
+<input type="file" id="adminPDF" accept="application/pdf">
+<button onclick="uploadPDF()">Upload PDF</button>
+
+<hr>
+<button onclick="saveAll()">SAVE ALL CHANGES</button>
+</div>
+
+<script>
+/* =========================
+    DATA
+========================= */
+let siteData = {
+title:"QUALCI IV 2025 MEET",
+subtitle:"Palarong Pambansa Inspired Theme",
+description:"",
+announcement:"",
+delegates:"",
+medals:"",
+events:[],
+pdfs:[],
+liveStatuses:[],
+logo:"",
+eventDate:"2025-03-05"
+};
+
+/* =========================
+    LOAD
+========================= */
+function loadFromStorage(){
+let saved = localStorage.getItem("qualci2025");
+if(saved) siteData = JSON.parse(saved);
+renderAll();
+}
+loadFromStorage();
+
+/* =========================
+    TAB FUNCTIONS
+========================= */
+function showTab(tab){
+document.querySelectorAll("#viewTab,#adminTab,#adminLogin").forEach(el=>el.classList.add("hidden"));
+document.getElementById(tab).classList.remove("hidden");
+}
+function showAdminLogin(){ showTab("adminLogin"); }
+function showSection(id){ document.querySelectorAll(".viewerSection").forEach(s=>s.classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); }
+
+/* =========================
+    DARK MODE
+========================= */
+function toggleDarkMode(){
+document.body.classList.toggle("dark-mode");
+localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+}
+if(localStorage.getItem("darkMode")==="true") toggleDarkMode();
+
+/* =========================
+    ADMIN LOGIN
+========================= */
+function checkPassword(){
+if(document.getElementById("adminPassword").value==="admin_123456"){
+loadAdminFields();
+showTab("adminTab");
+}else alert("Incorrect password");
+}
+
+/* =========================
+    RENDER
+========================= */
+function renderAll(){
+document.getElementById("headerTitle").innerText=siteData.title;
+document.getElementById("headerSubtitle").innerText=siteData.subtitle;
+document.getElementById("eventDescription").innerText=siteData.description;
+document.getElementById("announcementText").innerText=siteData.announcement;
+document.getElementById("delegateList").innerHTML = siteData.delegates.split("\n").map(d=>"<li>"+d+"</li>").join("");
+if(siteData.logo) document.getElementById("logoDisplay").src=siteData.logo;
+renderEventList();
+renderMedals();
+renderPDFs();
+renderLiveResults();
+renderCountdown();
+}
+
+/* =========================
+    COUNTDOWN
+========================= */
+function renderCountdown(){
+let diff=new Date(siteData.eventDate)-new Date();
+if(diff<=0){ document.getElementById("countdownBox").innerText="The event is happening now!"; return;}
+let d=Math.floor(diff/(1000*60*60*24));
+let h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+document.getElementById("countdownBox").innerText=`Event starts in ${d} days and ${h} hours`;
+}
+
+/* =========================
+    EVENTS
+========================= */
+function renderEventList(){
+let s=document.getElementById("eventSearch")?.value.toLowerCase()||"";
+let c=document.getElementById("eventCategory")?.value||"all";
+let list=document.getElementById("eventList"); list.innerHTML="";
+siteData.events.filter(ev=>(c==="all"||ev.category===c)&&ev.name.toLowerCase().includes(s))
+.forEach(ev=>{ list.innerHTML+=`<div class="event-item"><strong>${ev.name}</strong><br><small>${ev.category}</small></div>`; });
+}
+function addEvent(){ siteData.events.push({name:"New Event",category:"Sports"}); loadAdminFields(); }
+function deleteEvent(i){ siteData.events.splice(i,1); loadAdminFields(); }
+
+/* =========================
+    MEDALS
+========================= */
+function renderMedals(){
+let lines=siteData.medals.trim().split("\n"); 
+siteData.medalsData=lines.filter(l=>l).map(l=>l.split(","));
+let tbody=document.getElementById("medalBody"); tbody.innerHTML="";
+siteData.medalsData.forEach(r=>tbody.innerHTML+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`);
+}
+function sortMedals(col){ 
+siteData.medalsData.sort((a,b)=>col==0?a[col].localeCompare(b[col]):b[col]-a[col]); 
+siteData.medals=siteData.medalsData.map(r=>r.join(",")).join("\n");
+renderMedals(); 
+}
+
+/* =========================
+    PDFs
+========================= */
+function renderPDFs(){
+let list=document.getElementById("pdfList"); list.innerHTML="";
+siteData.pdfs.forEach(pdf=>list.innerHTML+=`<div class="pdf-item"><a href="${pdf.data}" target="_blank">${pdf.name}</a></div>`);
+}
+function uploadPDF(){ 
+let f=document.getElementById("adminPDF").files[0]; 
+if(!f) return alert("Choose PDF"); 
+let r=new FileReader(); 
+r.onload=e=>{siteData.pdfs.push({name:f.name,data:e.target.result}); saveAll();}; 
+r.readAsDataURL(f); 
+}
+
+/* =========================
+    LIVE RESULTS
+========================= */
+function renderLiveResults(){
+let list=document.getElementById("liveStatusList"); list.innerHTML="";
+siteData.liveStatuses.forEach(s=>list.innerHTML+=`<li>${s.name} - <strong>${s.status}</strong></li>`);
+}
+
+/* =========================
+    ADMIN PANEL
+========================= */
+function loadAdminFields(){
+document.getElementById("adminTitle").value=siteData.title;
+document.getElementById("adminSubtitle").value=siteData.subtitle;
+document.getElementById("adminDescription").value=siteData.description;
+document.getElementById("adminAnnouncement").value=siteData.announcement;
+document.getElementById("adminDelegates").value=siteData.delegates;
+document.getElementById("adminMedals").value=siteData.medals;
+document.getElementById("adminLiveStatus").value=siteData.liveStatuses.map(s=>s.name+","+s.status).join("\n");
+let list=document.getElementById("adminEventList"); list.innerHTML="";
+siteData.events.forEach((ev,i)=>{ list.innerHTML+=`
+<div class="event-item">
+<input id="evname_${i}" value="${ev.name}">
+<select id="evcat_${i}">
+<option ${ev.category==='Sports'?'selected':''}>Sports</option>
+<option ${ev.category==='Academic'?'selected':''}>Academic</option>
+<option ${ev.category==='Cultural'?'selected':''}>Cultural</option>
+</select>
+<button onclick="deleteEvent(${i})">Delete</button>
+</div>`; });
+}
+
+/* =========================
+    SAVE ALL
+========================= */
+function saveAll(){
+siteData.title=document.getElementById("adminTitle").value;
+siteData.subtitle=document.getElementById("adminSubtitle").value;
+siteData.description=document.getElementById("adminDescription").value;
+siteData.announcement=document.getElementById("adminAnnouncement").value;
+siteData.delegates=document.getElementById("adminDelegates").value;
+siteData.medals=document.getElementById("adminMedals").value;
+siteData.liveStatuses=document.getElementById("adminLiveStatus").value.split("\n").filter(l=>l).map(line=>{let p=line.split(","); return {name:p[0]||"",status:p[1]||""};});
+siteData.events=siteData.events.map((ev,i)=>({name:document.getElementById(`evname_${i}`).value,category:document.getElementById(`evcat_${i}`).value}));
+let logoInput=document.getElementById("adminLogo").files[0];
+if(logoInput){let reader=new FileReader();reader.onload=e=>{siteData.logo=e.target.result;finalizeSave();};reader.readAsDataURL(logoInput);}
+else finalizeSave();
+}
+function finalizeSave(){localStorage.setItem("qualci2025",JSON.stringify(siteData));renderAll();loadAdminFields();alert("All changes saved!");}
+</script>
+
+</body>
+</html>
