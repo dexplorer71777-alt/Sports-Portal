@@ -1,329 +1,790 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>QUALCI IV 2025 Meet</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-body { margin:0; font-family:Arial,sans-serif; background:#f5f6fa; color:#111; transition:0.3s;}
-.hidden{display:none;}
-header{background:#0b1e39;color:white;padding:25px;text-align:center;border-bottom:5px solid #e4b100;}
-header h1{margin:10px 0 0;font-size:32px;}
-header h3{margin:5px 0 0;font-weight:300;letter-spacing:1px;}
-#logoDisplay{max-height:110px;margin:0 auto 10px;display:block;}
-nav{background:#1d1d1d;padding:12px;display:flex;justify-content:center;gap:12px;position:relative;}
-nav button{background:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;}
-nav button:hover{background:#ddd;}
-#darkModeToggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);}
-.container{padding:20px;}
-#viewerMenu{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
-#viewerMenu button{background:#003b7a;color:white;padding:10px 20px;border:none;border-radius:5px;cursor:pointer;}
-#viewerMenu button:hover{background:#002856;}
-.viewerSection{margin-top:10px;}
-.event-item,.pdf-item{background:white;padding:15px;margin-bottom:10px;border-left:6px solid #009e44;border-radius:4px;transition:0.2s;}
-.event-item:hover{transform:scale(1.01);}
-input[type=text],textarea,select{width:100%;padding:8px;margin:6px 0 14px 0;border-radius:5px;border:1px solid #aaa;}
-#countdownBox{background:#003b7a;color:white;padding:15px;border-radius:8px;margin-bottom:20px;text-align:center;font-size:18px;}
-table{background:white;border-collapse:collapse;width:100%;}
-th,td{padding:8px;border:1px solid #aaa;text-align:center;cursor:pointer;}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUALCI IV MEET - Sports Portal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Oswald', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
 </head>
-<body>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-<header>
-<img id="logoDisplay" src="" alt="">
-<h1 id="headerTitle">QUALCI IV 2025 MEET</h1>
-<h3 id="headerSubtitle">Palarong Pambansa Inspired Theme</h3>
-</header>
+    <!-- Navbar & Admin Toggle -->
+    <nav class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="text-sm font-semibold opacity-75 uppercase tracking-widest">Official Sports Portal</div>
+            <div>
+                <button id="adminToggleBtn" onclick="toggleAdminModal()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded transition">
+                    <i class="fa-solid fa-lock mr-1"></i> Admin Login
+                </button>
+                <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-red-600 hover:bg-red-500 px-3 py-1 rounded transition">
+                    <i class="fa-solid fa-sign-out-alt mr-1"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
 
-<nav>
-<button onclick="showTab('viewTab')">Viewer Page</button>
-<button onclick="showAdminLogin()">Admin</button>
-<button id="darkModeToggle" onclick="toggleDarkMode()">🌙</button>
-</nav>
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white pb-12 pt-10 shadow-xl relative overflow-hidden">
+        <!-- Decorative Background Elements -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden opacity-10 pointer-events-none">
+            <i class="fa-solid fa-running absolute text-9xl -bottom-10 -left-10 transform -rotate-12"></i>
+            <i class="fa-solid fa-medal absolute text-9xl top-10 right-10 transform rotate-12"></i>
+        </div>
 
-<!-- VIEWER TAB -->
-<div id="viewTab" class="container">
-<div id="countdownBox">Loading countdown...</div>
-<div id="viewerMenu">
-<button onclick="showSection('overviewSection')">Overview</button>
-<button onclick="showSection('eventsSection')">Events</button>
-<button onclick="showSection('announcementSection')">Announcements</button>
-<button onclick="showSection('delegatesSection')">Delegates</button>
-<button onclick="showSection('medalSection')">Medal Tally</button>
-<button onclick="showSection('pdfSection')">PDF Downloads</button>
-<button onclick="showSection('liveResultsSection')">Live Results</button>
-</div>
+        <div class="container mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center gap-6">
+            <!-- Logo Area -->
+            <div class="relative group">
+                <img id="headerLogoDisplay" src="https://via.placeholder.com/150?text=Logo" alt="Meet Logo" class="w-32 h-32 md:w-40 md:h-40 object-cover rounded-full border-4 border-white shadow-lg bg-white">
+                <!-- Admin Edit Logo Overlay -->
+                <div class="admin-only hidden absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center cursor-pointer hover:bg-opacity-70 transition" onclick="document.getElementById('headerLogoInput').click()">
+                    <i class="fa-solid fa-camera text-white text-2xl"></i>
+                </div>
+                <input type="file" id="headerLogoInput" class="hidden" accept="image/*" onchange="handleImageUpload(this, 'headerLogo')">
+            </div>
 
-<div id="overviewSection" class="viewerSection">
-<h2>Event Overview</h2>
-<p id="eventDescription"></p>
-</div>
+            <!-- Text Area -->
+            <div class="text-center md:text-left flex-1">
+                <h1 id="headerTitleDisplay" class="text-4xl md:text-6xl font-bold uppercase tracking-wide drop-shadow-md">QUALCI IV MEET</h1>
+                <input type="text" id="headerTitleInput" class="admin-only hidden mt-2 w-full text-slate-900 px-2 py-1 rounded text-2xl font-bold" placeholder="Edit Title">
+                
+                <p id="headerSubDisplay" class="text-xl md:text-2xl text-blue-200 mt-2 font-light">Regional Sports Competition</p>
+                <input type="text" id="headerSubInput" class="admin-only hidden mt-2 w-full text-slate-900 px-2 py-1 rounded text-lg" placeholder="Edit Subheader">
+                
+                <div class="admin-only hidden mt-4">
+                    <button onclick="saveHeader()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded shadow text-sm font-bold"><i class="fa-solid fa-save mr-1"></i> Save Header Info</button>
+                </div>
+            </div>
+        </div>
+    </header>
 
-<div id="eventsSection" class="viewerSection hidden">
-<h2>Events</h2>
-<input id="eventSearch" placeholder="Search events..." onkeyup="renderEventList()">
-<select id="eventCategory" onchange="renderEventList()">
-<option value="all">All Categories</option>
-<option value="Sports">Sports</option>
-<option value="Academic">Academic</option>
-<option value="Cultural">Cultural</option>
-</select>
-<div id="eventList"></div>
-</div>
+    <!-- Navigation Tabs -->
+    <div class="bg-white shadow-md sticky top-[50px] z-40 overflow-x-auto">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-1 min-w-max" id="navTabs">
+                <!-- Tabs generated by JS -->
+            </div>
+        </div>
+    </div>
 
-<div id="announcementSection" class="viewerSection hidden">
-<h2>Announcements</h2>
-<div id="announcementText"></div>
-</div>
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+        <div id="contentArea" class="fade-in">
+            <!-- Dynamic Content Injected Here -->
+        </div>
+    </main>
 
-<div id="delegatesSection" class="viewerSection hidden">
-<h2>Delegates</h2>
-<ul id="delegateList"></ul>
-</div>
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm mt-auto">
+        <p>&copy; 2024 QUALCI IV MEET Portal. All Rights Reserved.</p>
+    </footer>
 
-<div id="medalSection" class="viewerSection hidden">
-<h2>Medal Tally</h2>
-<table id="medalTable">
-<thead>
-<tr><th onclick="sortMedals(0)">Delegation ▼</th><th onclick="sortMedals(1)">Gold</th><th onclick="sortMedals(2)">Silver</th><th onclick="sortMedals(3)">Bronze</th></tr>
-</thead>
-<tbody id="medalBody"></tbody>
-</table>
-</div>
+    <!-- Admin Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden flex items-center justify-center fade-in">
+        <div class="bg-white rounded-lg p-8 w-full max-w-sm shadow-2xl transform scale-100">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4 text-center">Admin Access</h2>
+            <div class="mb-4">
+                <label class="block text-sm font-bold mb-2">Password</label>
+                <input type="password" id="adminPassword" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter password">
+                <p id="loginError" class="text-red-500 text-xs mt-1 hidden">Incorrect password.</p>
+            </div>
+            <div class="flex justify-between">
+                <button onclick="closeLoginModal()" class="text-slate-500 hover:text-slate-800">Cancel</button>
+                <button onclick="attemptLogin()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-bold">Login</button>
+            </div>
+        </div>
+    </div>
 
-<div id="pdfSection" class="viewerSection hidden">
-<h2>Downloads</h2>
-<div id="pdfList"></div>
-</div>
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- State Management ---
+        const TABS = [
+            { id: 'home', label: 'Overview', icon: 'fa-home' },
+            { id: 'delegates', label: 'Delegates', icon: 'fa-users-rectangle' },
+            { id: 'medals', label: 'Medal Tally', icon: 'fa-medal' },
+            { id: 'events', label: 'Events', icon: 'fa-calendar-day' },
+            { id: 'athletes', label: 'Star Athletes', icon: 'fa-star' },
+            { id: 'schedules', label: 'Schedules', icon: 'fa-clock' },
+            { id: 'standings', label: 'Team Standings', icon: 'fa-trophy' },
+            { id: 'certificates', label: 'Certificates', icon: 'fa-file-certificate' },
+        ];
 
-<div id="liveResultsSection" class="viewerSection hidden">
-<h2>Live Event Results</h2>
-<ul id="liveStatusList"></ul>
-</div>
-</div>
+        let state = {
+            isAdmin: false,
+            activeTab: 'home',
+            header: {
+                title: "QUALCI IV MEET",
+                subtitle: "Regional Sports Competition",
+                logo: null // Base64 string
+            },
+            delegates: [
+                // { id: 1, name: "Municipality A", logo: null, officials: ["Official 1", "Official 2"] }
+            ],
+            medals: [],
+            events: [],
+            athletes: [],
+            schedules: [],
+            standings: [],
+            certificates: []
+        };
 
-<!-- ADMIN LOGIN -->
-<div id="adminLogin" class="container hidden">
-<h2>Admin Login</h2>
-<input type="password" id="adminPassword" placeholder="Enter password">
-<button onclick="checkPassword()">Login</button>
-</div>
+        // --- Initialization ---
+        window.onload = function() {
+            loadData();
+            renderHeader();
+            renderTabs();
+            renderContent();
+            checkAdminStatus();
+        };
 
-<!-- ADMIN PANEL -->
-<div id="adminTab" class="container hidden">
-<h2>Admin Panel</h2>
+        // --- Data Persistence ---
+        function saveData() {
+            try {
+                localStorage.setItem('qualciData', JSON.stringify(state));
+            } catch (e) {
+                alert("Storage quota exceeded! Images might be too large.");
+            }
+            renderContent(); // Re-render to show changes
+            renderHeader();
+        }
 
-<h3>Header</h3>
-<input id="adminTitle" placeholder="Title">
-<input id="adminSubtitle" placeholder="Subtitle">
-<input type="file" id="adminLogo" accept="image/*">
+        function loadData() {
+            const stored = localStorage.getItem('qualciData');
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                // Merge to ensure structure integrity
+                state = { ...state, ...parsed, isAdmin: false }; // Always start logged out
+            } else {
+                // Seed some dummy data if empty
+                seedData();
+            }
+        }
 
-<h3>Overview</h3>
-<textarea id="adminDescription"></textarea>
+        function seedData() {
+            state.medals = [
+                { id: 1, team: "Central District", gold: 5, silver: 3, bronze: 2 },
+                { id: 2, team: "North District", gold: 2, silver: 4, bronze: 6 }
+            ];
+            state.events = [
+                { id: 1, name: "Basketball Finals", date: "2023-10-25", venue: "Main Gym" }
+            ];
+            saveData();
+        }
 
-<h3>Announcements</h3>
-<textarea id="adminAnnouncement"></textarea>
+        // --- Authentication ---
+        function toggleAdminModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+        }
 
-<h3>Delegates</h3>
-<textarea id="adminDelegates"></textarea>
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
 
-<h3>Medal Tally (CSV: Delegation,Gold,Silver,Bronze)</h3>
-<textarea id="adminMedals"></textarea>
+        function attemptLogin() {
+            const pass = document.getElementById('adminPassword').value;
+            if (pass === 'admin123') {
+                state.isAdmin = true;
+                closeLoginModal();
+                checkAdminStatus();
+                renderHeader(); // Show edit controls
+                renderContent(); // Show edit controls in tabs
+                alert("Admin Access Granted.");
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
 
-<h3>Events</h3>
-<div id="adminEventList"></div>
-<button onclick="addEvent()">Add Event</button>
+        function logout() {
+            state.isAdmin = false;
+            checkAdminStatus();
+            renderHeader();
+            renderContent();
+            alert("Logged out.");
+        }
 
-<h3>Live Event Statuses (CSV: Name,Status)</h3>
-<textarea id="adminLiveStatus"></textarea>
+        function checkAdminStatus() {
+            const adminElements = document.querySelectorAll('.admin-only');
+            const loginBtn = document.getElementById('adminToggleBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
 
-<h3>Upload PDF</h3>
-<input type="file" id="adminPDF" accept="application/pdf">
-<button onclick="uploadPDF()">Upload PDF</button>
+            if (state.isAdmin) {
+                adminElements.forEach(el => el.classList.remove('hidden'));
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                adminElements.forEach(el => el.classList.add('hidden'));
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        }
 
-<hr>
-<button onclick="saveAll()">SAVE ALL CHANGES</button>
-</div>
+        // --- Core Rendering ---
+        function renderHeader() {
+            document.getElementById('headerTitleDisplay').innerText = state.header.title;
+            document.getElementById('headerSubDisplay').innerText = state.header.subtitle;
+            if(state.header.logo) {
+                document.getElementById('headerLogoDisplay').src = state.header.logo;
+            }
 
-<script>
-/* =========================
-    DATA
-========================= */
-let siteData = {
-title:"QUALCI IV 2025 MEET",
-subtitle:"Palarong Pambansa Inspired Theme",
-description:"",
-announcement:"",
-delegates:"",
-medals:"",
-events:[],
-pdfs:[],
-liveStatuses:[],
-logo:"",
-eventDate:"2025-03-05"
-};
+            // Input values for admin
+            document.getElementById('headerTitleInput').value = state.header.title;
+            document.getElementById('headerSubInput').value = state.header.subtitle;
+            
+            checkAdminStatus();
+        }
 
-/* =========================
-    LOAD
-========================= */
-function loadFromStorage(){
-let saved = localStorage.getItem("qualci2025");
-if(saved) siteData = JSON.parse(saved);
-renderAll();
-}
-loadFromStorage();
+        function saveHeader() {
+            state.header.title = document.getElementById('headerTitleInput').value;
+            state.header.subtitle = document.getElementById('headerSubInput').value;
+            saveData();
+            alert("Header updated!");
+        }
 
-/* =========================
-    TAB FUNCTIONS
-========================= */
-function showTab(tab){
-document.querySelectorAll("#viewTab,#adminTab,#adminLogin").forEach(el=>el.classList.add("hidden"));
-document.getElementById(tab).classList.remove("hidden");
-}
-function showAdminLogin(){ showTab("adminLogin"); }
-function showSection(id){ document.querySelectorAll(".viewerSection").forEach(s=>s.classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); }
+        function handleImageUpload(input, target) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (target === 'headerLogo') {
+                        state.header.logo = e.target.result;
+                        saveData();
+                    } else if (target.startsWith('muni_')) {
+                        const muniId = parseInt(target.split('_')[1]);
+                        const muni = state.delegates.find(m => m.id === muniId);
+                        if(muni) {
+                            muni.logo = e.target.result;
+                            saveData();
+                        }
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
 
-/* =========================
-    DARK MODE
-========================= */
-function toggleDarkMode(){
-document.body.classList.toggle("dark-mode");
-localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
-}
-if(localStorage.getItem("darkMode")==="true") toggleDarkMode();
+        function renderTabs() {
+            const nav = document.getElementById('navTabs');
+            nav.innerHTML = '';
+            TABS.forEach(tab => {
+                const btn = document.createElement('button');
+                const isActive = state.activeTab === tab.id;
+                btn.className = `px-6 py-4 font-bold text-sm uppercase transition flex items-center whitespace-nowrap ${isActive ? 'text-blue-700 border-b-4 border-blue-700 bg-blue-50' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`;
+                btn.innerHTML = `<i class="fa-solid ${tab.icon} mr-2"></i> ${tab.label}`;
+                btn.onclick = () => {
+                    state.activeTab = tab.id;
+                    renderTabs();
+                    renderContent();
+                };
+                nav.appendChild(btn);
+            });
+        }
 
-/* =========================
-    ADMIN LOGIN
-========================= */
-function checkPassword(){
-if(document.getElementById("adminPassword").value==="admin_123456"){
-loadAdminFields();
-showTab("adminTab");
-}else alert("Incorrect password");
-}
+        function renderContent() {
+            const container = document.getElementById('contentArea');
+            container.innerHTML = ''; // Clear current
 
-/* =========================
-    RENDER
-========================= */
-function renderAll(){
-document.getElementById("headerTitle").innerText=siteData.title;
-document.getElementById("headerSubtitle").innerText=siteData.subtitle;
-document.getElementById("eventDescription").innerText=siteData.description;
-document.getElementById("announcementText").innerText=siteData.announcement;
-document.getElementById("delegateList").innerHTML = siteData.delegates.split("\n").map(d=>"<li>"+d+"</li>").join("");
-if(siteData.logo) document.getElementById("logoDisplay").src=siteData.logo;
-renderEventList();
-renderMedals();
-renderPDFs();
-renderLiveResults();
-renderCountdown();
-}
+            switch (state.activeTab) {
+                case 'home': renderHome(container); break;
+                case 'delegates': renderDelegates(container); break;
+                case 'medals': renderMedals(container); break;
+                case 'events': renderEvents(container); break;
+                case 'athletes': renderAthletes(container); break;
+                case 'schedules': renderSchedules(container); break;
+                case 'standings': renderStandings(container); break;
+                case 'certificates': renderCertificates(container); break;
+            }
+            checkAdminStatus();
+        }
 
-/* =========================
-    COUNTDOWN
-========================= */
-function renderCountdown(){
-let diff=new Date(siteData.eventDate)-new Date();
-if(diff<=0){ document.getElementById("countdownBox").innerText="The event is happening now!"; return;}
-let d=Math.floor(diff/(1000*60*60*24));
-let h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
-document.getElementById("countdownBox").innerText=`Event starts in ${d} days and ${h} hours`;
-}
+        // --- Tab Specific Renderers ---
 
-/* =========================
-    EVENTS
-========================= */
-function renderEventList(){
-let s=document.getElementById("eventSearch")?.value.toLowerCase()||"";
-let c=document.getElementById("eventCategory")?.value||"all";
-let list=document.getElementById("eventList"); list.innerHTML="";
-siteData.events.filter(ev=>(c==="all"||ev.category===c)&&ev.name.toLowerCase().includes(s))
-.forEach(ev=>{ list.innerHTML+=`<div class="event-item"><strong>${ev.name}</strong><br><small>${ev.category}</small></div>`; });
-}
-function addEvent(){ siteData.events.push({name:"New Event",category:"Sports"}); loadAdminFields(); }
-function deleteEvent(i){ siteData.events.splice(i,1); loadAdminFields(); }
+        // 1. Home
+        function renderHome(container) {
+            container.innerHTML = `
+                <div class="text-center py-10">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">Welcome to ${state.header.title}</h2>
+                    <p class="text-slate-600 max-w-2xl mx-auto">The official portal for sports updates, delegates, schedules and results.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+                        <div class="bg-white p-6 rounded shadow hover:shadow-lg transition cursor-pointer" onclick="state.activeTab='events';renderTabs();renderContent()">
+                            <i class="fa-solid fa-calendar-alt text-4xl text-blue-600 mb-2"></i>
+                            <h3 class="font-bold">Upcoming Events</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded shadow hover:shadow-lg transition cursor-pointer" onclick="state.activeTab='medals';renderTabs();renderContent()">
+                            <i class="fa-solid fa-medal text-4xl text-yellow-500 mb-2"></i>
+                            <h3 class="font-bold">Medal Tally</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded shadow hover:shadow-lg transition cursor-pointer" onclick="state.activeTab='standings';renderTabs();renderContent()">
+                            <i class="fa-solid fa-chart-bar text-4xl text-green-500 mb-2"></i>
+                            <h3 class="font-bold">Team Standings</h3>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
 
-/* =========================
-    MEDALS
-========================= */
-function renderMedals(){
-let lines=siteData.medals.trim().split("\n"); 
-siteData.medalsData=lines.filter(l=>l).map(l=>l.split(","));
-let tbody=document.getElementById("medalBody"); tbody.innerHTML="";
-siteData.medalsData.forEach(r=>tbody.innerHTML+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`);
-}
-function sortMedals(col){ 
-siteData.medalsData.sort((a,b)=>col==0?a[col].localeCompare(b[col]):b[col]-a[col]); 
-siteData.medals=siteData.medalsData.map(r=>r.join(",")).join("\n");
-renderMedals(); 
-}
+        // 2. Delegates
+        function renderDelegates(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase border-l-4 border-blue-600 pl-3">Municipal Delegates</h2>
+                    <button onclick="addMunicipality()" class="admin-only hidden bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700"><i class="fa-solid fa-plus"></i> Add Municipality</button>
+                </div>
+                <div class="space-y-8">
+            `;
 
-/* =========================
-    PDFs
-========================= */
-function renderPDFs(){
-let list=document.getElementById("pdfList"); list.innerHTML="";
-siteData.pdfs.forEach(pdf=>list.innerHTML+=`<div class="pdf-item"><a href="${pdf.data}" target="_blank">${pdf.name}</a></div>`);
-}
-function uploadPDF(){ 
-let f=document.getElementById("adminPDF").files[0]; 
-if(!f) return alert("Choose PDF"); 
-let r=new FileReader(); 
-r.onload=e=>{siteData.pdfs.push({name:f.name,data:e.target.result}); saveAll();}; 
-r.readAsDataURL(f); 
-}
+            if(state.delegates.length === 0) html += `<p class="text-slate-400 italic">No delegates info added yet.</p>`;
 
-/* =========================
-    LIVE RESULTS
-========================= */
-function renderLiveResults(){
-let list=document.getElementById("liveStatusList"); list.innerHTML="";
-siteData.liveStatuses.forEach(s=>list.innerHTML+=`<li>${s.name} - <strong>${s.status}</strong></li>`);
-}
+            state.delegates.forEach(muni => {
+                html += `
+                    <div class="bg-white rounded-lg shadow p-6 relative">
+                        <div class="admin-only hidden absolute top-4 right-4">
+                            <button onclick="deleteMunicipality(${muni.id})" class="text-red-500 hover:bg-red-50 p-2 rounded"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div class="flex flex-col md:flex-row items-center gap-6 mb-6 border-b pb-4">
+                            <div class="relative group w-24 h-24 flex-shrink-0">
+                                <img src="${muni.logo || 'https://via.placeholder.com/150?text=Logo'}" class="w-full h-full object-contain">
+                                <label class="admin-only hidden absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center text-white cursor-pointer opacity-0 group-hover:opacity-100 transition">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <input type="file" class="hidden" accept="image/*" onchange="handleImageUpload(this, 'muni_${muni.id}')">
+                                </label>
+                            </div>
+                            <div class="text-center md:text-left flex-grow">
+                                <h3 class="text-2xl font-bold text-slate-800">${muni.name}</h3>
+                                <p class="text-sm text-slate-500">Official Delegation</p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <h4 class="font-bold text-slate-700">List of Officials</h4>
+                                <button onclick="addOfficial(${muni.id})" class="admin-only hidden text-xs bg-green-100 text-green-700 px-2 py-1 rounded border border-green-200 hover:bg-green-200"><i class="fa-solid fa-plus"></i> Add Official</button>
+                            </div>
+                            <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                ${muni.officials.map((off, idx) => `
+                                    <li class="flex justify-between bg-slate-50 px-3 py-2 rounded border border-slate-100">
+                                        <span><i class="fa-solid fa-user-tie text-blue-400 mr-2"></i> ${off}</span>
+                                        <button onclick="deleteOfficial(${muni.id}, ${idx})" class="admin-only hidden text-red-400 hover:text-red-600"><i class="fa-solid fa-times"></i></button>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
 
-/* =========================
-    ADMIN PANEL
-========================= */
-function loadAdminFields(){
-document.getElementById("adminTitle").value=siteData.title;
-document.getElementById("adminSubtitle").value=siteData.subtitle;
-document.getElementById("adminDescription").value=siteData.description;
-document.getElementById("adminAnnouncement").value=siteData.announcement;
-document.getElementById("adminDelegates").value=siteData.delegates;
-document.getElementById("adminMedals").value=siteData.medals;
-document.getElementById("adminLiveStatus").value=siteData.liveStatuses.map(s=>s.name+","+s.status).join("\n");
-let list=document.getElementById("adminEventList"); list.innerHTML="";
-siteData.events.forEach((ev,i)=>{ list.innerHTML+=`
-<div class="event-item">
-<input id="evname_${i}" value="${ev.name}">
-<select id="evcat_${i}">
-<option ${ev.category==='Sports'?'selected':''}>Sports</option>
-<option ${ev.category==='Academic'?'selected':''}>Academic</option>
-<option ${ev.category==='Cultural'?'selected':''}>Cultural</option>
-</select>
-<button onclick="deleteEvent(${i})">Delete</button>
-</div>`; });
-}
+        // 3. Medal Tally
+        function renderMedals(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase border-l-4 border-yellow-500 pl-3">Medal Tally</h2>
+                    <button onclick="addMedalRow()" class="admin-only hidden bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700"><i class="fa-solid fa-plus"></i> Add Team</button>
+                </div>
+                <div class="overflow-x-auto bg-white rounded-lg shadow">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-4">Rank</th>
+                                <th class="p-4">Team / Municipality</th>
+                                <th class="p-4 text-center text-yellow-400"><i class="fa-solid fa-medal"></i> Gold</th>
+                                <th class="p-4 text-center text-gray-300"><i class="fa-solid fa-medal"></i> Silver</th>
+                                <th class="p-4 text-center text-amber-600"><i class="fa-solid fa-medal"></i> Bronze</th>
+                                <th class="p-4 text-center">Total</th>
+                                <th class="p-4 admin-only hidden">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            // Sort by Gold, then Silver, then Bronze
+            const sortedMedals = [...state.medals].sort((a,b) => (b.gold - a.gold) || (b.silver - a.silver) || (b.bronze - a.bronze));
 
-/* =========================
-    SAVE ALL
-========================= */
-function saveAll(){
-siteData.title=document.getElementById("adminTitle").value;
-siteData.subtitle=document.getElementById("adminSubtitle").value;
-siteData.description=document.getElementById("adminDescription").value;
-siteData.announcement=document.getElementById("adminAnnouncement").value;
-siteData.delegates=document.getElementById("adminDelegates").value;
-siteData.medals=document.getElementById("adminMedals").value;
-siteData.liveStatuses=document.getElementById("adminLiveStatus").value.split("\n").filter(l=>l).map(line=>{let p=line.split(","); return {name:p[0]||"",status:p[1]||""};});
-siteData.events=siteData.events.map((ev,i)=>({name:document.getElementById(`evname_${i}`).value,category:document.getElementById(`evcat_${i}`).value}));
-let logoInput=document.getElementById("adminLogo").files[0];
-if(logoInput){let reader=new FileReader();reader.onload=e=>{siteData.logo=e.target.result;finalizeSave();};reader.readAsDataURL(logoInput);}
-else finalizeSave();
-}
-function finalizeSave(){localStorage.setItem("qualci2025",JSON.stringify(siteData));renderAll();loadAdminFields();alert("All changes saved!");}
-</script>
+            sortedMedals.forEach((row, index) => {
+                html += `
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-4 font-bold text-slate-500">#${index + 1}</td>
+                        <td class="p-4 font-bold">${row.team}</td>
+                        <td class="p-4 text-center font-mono font-bold text-lg">${row.gold}</td>
+                        <td class="p-4 text-center font-mono font-bold text-lg">${row.silver}</td>
+                        <td class="p-4 text-center font-mono font-bold text-lg">${row.bronze}</td>
+                        <td class="p-4 text-center font-bold text-blue-600">${parseInt(row.gold)+parseInt(row.silver)+parseInt(row.bronze)}</td>
+                        <td class="p-4 admin-only hidden">
+                            <button onclick="editMedal(${row.id})" class="text-blue-500 mr-2"><i class="fa-solid fa-edit"></i></button>
+                            <button onclick="deleteMedal(${row.id})" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table></div>`;
+            container.innerHTML = html;
+        }
 
+        // 4. Events
+        function renderEvents(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase border-l-4 border-purple-600 pl-3">Events</h2>
+                    <button onclick="addEvent()" class="admin-only hidden bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700"><i class="fa-solid fa-plus"></i> Add Event</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            state.events.forEach(evt => {
+                html += `
+                    <div class="bg-white p-5 rounded border-l-4 border-purple-500 shadow hover:shadow-lg transition relative">
+                         <div class="admin-only hidden absolute top-2 right-2">
+                             <button onclick="deleteEvent(${evt.id})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                         </div>
+                        <div class="text-sm text-slate-500 mb-1"><i class="fa-regular fa-calendar mr-1"></i> ${evt.date}</div>
+                        <h3 class="text-xl font-bold mb-2">${evt.name}</h3>
+                        <div class="text-sm font-semibold text-slate-600"><i class="fa-solid fa-map-marker-alt mr-1"></i> ${evt.venue}</div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // 5. Star Athletes
+        function renderAthletes(container) {
+             let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase border-l-4 border-pink-600 pl-3">Star Athletes</h2>
+                    <button onclick="addAthlete()" class="admin-only hidden bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700"><i class="fa-solid fa-plus"></i> Add Athlete</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            `;
+            state.athletes.forEach(ath => {
+                html += `
+                    <div class="bg-white rounded-lg shadow overflow-hidden relative group">
+                        <div class="h-32 bg-slate-200 flex items-center justify-center text-slate-400">
+                             <i class="fa-solid fa-user text-5xl"></i>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="font-bold text-lg">${ath.name}</h3>
+                            <p class="text-pink-600 font-semibold text-sm uppercase">${ath.sport}</p>
+                            <p class="text-xs text-slate-500 mt-2">${ath.achievement}</p>
+                        </div>
+                        <button onclick="deleteAthlete(${ath.id})" class="admin-only hidden absolute top-2 right-2 bg-white rounded-full p-2 text-red-500 shadow"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // 6. Schedules
+        function renderSchedules(container) {
+             let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase border-l-4 border-green-600 pl-3">Game Schedules</h2>
+                    <button onclick="addSchedule()" class="admin-only hidden bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700"><i class="fa-solid fa-plus"></i> Add Schedule</button>
+                </div>
+                <div class="space-y-4">
+            `;
+            state.schedules.forEach(sch => {
+                html += `
+                    <div class="bg-white p-4 rounded shadow flex flex-col md:flex-row justify-between items-center relative">
+                        <button onclick="deleteSchedule(${sch.id})" class="admin-only hidden absolute top-2 right-2 text-red-400"><i class="fa-solid fa-times"></i></button>
+                        <div class="flex items-center gap-4 mb-2 md:mb-0">
+                            <div class="text-center bg-green-100 text-green-800 px-3 py-1 rounded">
+                                <div class="text-xs font-bold">GAME</div>
+                                <div class="text-lg font-bold">#${sch.id}</div>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg">${sch.match}</h3>
+                                <div class="text-sm text-slate-500">${sch.time}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-slate-800 text-white px-3 py-1 rounded text-sm">${sch.result || 'VS'}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // 7. Standings
+        function renderStandings(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase border-l-4 border-orange-600 pl-3">Team Standings</h2>
+                    <button onclick="addStanding()" class="admin-only hidden bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700"><i class="fa-solid fa-plus"></i> Add Team Info</button>
+                </div>
+                 <div class="overflow-x-auto bg-white rounded-lg shadow">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-100 border-b">
+                            <tr>
+                                <th class="p-3">Team</th>
+                                <th class="p-3 text-center">Wins</th>
+                                <th class="p-3 text-center">Losses</th>
+                                <th class="p-3 text-center">Percentage</th>
+                                <th class="p-3 admin-only hidden">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            state.standings.forEach(st => {
+                const total = parseInt(st.wins) + parseInt(st.losses);
+                const pct = total === 0 ? 0 : ((parseInt(st.wins) / total) * 100).toFixed(1);
+                html += `
+                    <tr class="border-b">
+                        <td class="p-3 font-bold">${st.team}</td>
+                        <td class="p-3 text-center text-green-600 font-bold">${st.wins}</td>
+                        <td class="p-3 text-center text-red-500 font-bold">${st.losses}</td>
+                        <td class="p-3 text-center font-mono">${pct}%</td>
+                         <td class="p-3 admin-only hidden text-center">
+                            <button onclick="deleteStanding(${st.id})" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table></div>`;
+            container.innerHTML = html;
+        }
+
+        // 8. Certificates
+        function renderCertificates(container) {
+            let html = `
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold uppercase border-l-4 border-teal-600 pl-3">Certificates</h2>
+                    
+                    <!-- Admin Upload Area -->
+                    <div class="admin-only hidden">
+                         <label class="bg-teal-600 text-white px-4 py-2 rounded shadow hover:bg-teal-700 cursor-pointer">
+                            <i class="fa-solid fa-cloud-upload-alt"></i> Upload New Certificate
+                            <input type="file" class="hidden" accept="image/*,application/pdf" onchange="handleCertUpload(this)">
+                         </label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            
+            if(state.certificates.length === 0) html += `<p class="col-span-3 text-center text-slate-400 py-10">No certificates available for download yet.</p>`;
+
+            state.certificates.forEach(cert => {
+                html += `
+                    <div class="bg-white p-6 rounded shadow hover:shadow-lg transition border border-slate-200">
+                        <div class="flex items-start justify-between">
+                            <i class="fa-solid fa-file-certificate text-teal-600 text-4xl mb-4"></i>
+                            <button onclick="deleteCert(${cert.id})" class="admin-only hidden text-red-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <h3 class="font-bold text-lg mb-1">${cert.title}</h3>
+                        <p class="text-sm text-slate-500 mb-4">${cert.desc}</p>
+                        
+                        <!-- Guest View: Download -->
+                        <a href="${cert.fileData}" download="${cert.title}.png" class="block w-full text-center bg-slate-800 text-white py-2 rounded hover:bg-slate-700 transition">
+                            <i class="fa-solid fa-download mr-1"></i> Download
+                        </a>
+                        
+                        <!-- Admin View: Edit Meta -->
+                        <div class="admin-only hidden mt-4 pt-4 border-t">
+                            <input type="text" placeholder="Edit Title" value="${cert.title}" class="w-full text-xs border p-1 mb-1 rounded" onchange="updateCertMeta(${cert.id}, 'title', this.value)">
+                            <input type="text" placeholder="Edit Description" value="${cert.desc}" class="w-full text-xs border p-1 rounded" onchange="updateCertMeta(${cert.id}, 'desc', this.value)">
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // --- Logic Actions (CRUD) ---
+
+        // Delegates Logic
+        function addMunicipality() {
+            const name = prompt("Enter Municipality Name:");
+            if(name) {
+                state.delegates.push({
+                    id: Date.now(),
+                    name: name,
+                    logo: null,
+                    officials: []
+                });
+                saveData();
+            }
+        }
+        function deleteMunicipality(id) {
+            if(confirm("Delete this municipality?")) {
+                state.delegates = state.delegates.filter(m => m.id !== id);
+                saveData();
+            }
+        }
+        function addOfficial(muniId) {
+            const name = prompt("Enter Official's Name:");
+            if(name) {
+                const muni = state.delegates.find(m => m.id === muniId);
+                muni.officials.push(name);
+                saveData();
+            }
+        }
+        function deleteOfficial(muniId, idx) {
+            const muni = state.delegates.find(m => m.id === muniId);
+            muni.officials.splice(idx, 1);
+            saveData();
+        }
+
+        // Medal Logic
+        function addMedalRow() {
+            const name = prompt("Enter Team Name:");
+            if(name) {
+                state.medals.push({ id: Date.now(), team: name, gold: 0, silver: 0, bronze: 0 });
+                saveData();
+            }
+        }
+        function editMedal(id) {
+            const row = state.medals.find(m => m.id === id);
+            row.gold = prompt("Gold Medals:", row.gold) || row.gold;
+            row.silver = prompt("Silver Medals:", row.silver) || row.silver;
+            row.bronze = prompt("Bronze Medals:", row.bronze) || row.bronze;
+            saveData();
+        }
+        function deleteMedal(id) {
+            state.medals = state.medals.filter(m => m.id !== id);
+            saveData();
+        }
+
+        // Event Logic
+        function addEvent() {
+            state.events.push({
+                id: Date.now(),
+                name: prompt("Event Name:") || "New Event",
+                date: prompt("Date (YYYY-MM-DD):") || "TBD",
+                venue: prompt("Venue:") || "TBD"
+            });
+            saveData();
+        }
+        function deleteEvent(id) {
+            state.events = state.events.filter(e => e.id !== id);
+            saveData();
+        }
+
+        // Athlete Logic
+        function addAthlete() {
+            state.athletes.push({
+                id: Date.now(),
+                name: prompt("Athlete Name:") || "Unknown",
+                sport: prompt("Sport:") || "General",
+                achievement: prompt("Achievement/Title:") || "Participant"
+            });
+            saveData();
+        }
+        function deleteAthlete(id) {
+            state.athletes = state.athletes.filter(a => a.id !== id);
+            saveData();
+        }
+
+        // Schedule Logic
+        function addSchedule() {
+             state.schedules.push({
+                id: Date.now(),
+                match: prompt("Match (e.g., Team A vs Team B):") || "TBD vs TBD",
+                time: prompt("Time:") || "8:00 AM",
+                result: prompt("Result (Optional):") || ""
+            });
+            saveData();
+        }
+        function deleteSchedule(id) {
+            state.schedules = state.schedules.filter(s => s.id !== id);
+            saveData();
+        }
+
+        // Standings Logic
+        function addStanding() {
+            state.standings.push({
+                id: Date.now(),
+                team: prompt("Team Name:") || "Team",
+                wins: prompt("Wins:") || 0,
+                losses: prompt("Losses:") || 0
+            });
+            saveData();
+        }
+        function deleteStanding(id) {
+            state.standings = state.standings.filter(s => s.id !== id);
+            saveData();
+        }
+
+        // Certificate Logic
+        function handleCertUpload(input) {
+            const file = input.files[0];
+            if(file) {
+                const title = prompt("Certificate Title (e.g., Participation):") || "Certificate";
+                const desc = prompt("Short Description:") || "For all attendees";
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.certificates.push({
+                        id: Date.now(),
+                        title: title,
+                        desc: desc,
+                        fileData: e.target.result // Base64
+                    });
+                    saveData();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        function updateCertMeta(id, field, val) {
+            const cert = state.certificates.find(c => c.id === id);
+            if(cert) {
+                cert[field] = val;
+                saveData();
+            }
+        }
+        function deleteCert(id) {
+            if(confirm("Delete this certificate template?")) {
+                state.certificates = state.certificates.filter(c => c.id !== id);
+                saveData();
+            }
+        }
+
+    </script>
 </body>
 </html>
